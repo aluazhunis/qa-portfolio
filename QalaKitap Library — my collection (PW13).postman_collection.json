@@ -1,0 +1,2151 @@
+{
+  "info": {
+    "_postman_id": "3f8ca1a7-38ba-45f0-b745-1881da063a7a",
+    "name": "QalaKitap Library — my collection (PW13)",
+    "description": "Chain - the life of one book (Task 3). Negative - negative and boundary cases (Task 4).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "60347922",
+    "_collection_link": "https://go.postman.co/collection/60347922-3f8ca1a7-38ba-45f0-b745-1881da063a7a?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Chain",
+      "item": [
+        {
+          "name": "01 POST Get my API key",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201 (new name) or 200 (same name again)\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+                  "});",
+                  "pm.test(\"apiKey is a non-empty string\", function () {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j.apiKey).to.be.a(\"string\");",
+                  "    pm.expect(j.apiKey.length).to.be.above(0);",
+                  "});",
+                  "pm.test(\"name comes back as sent\", function () {",
+                  "    pm.expect(pm.response.json().name).to.eql(pm.environment.get(\"name\"));",
+                  "});",
+                  "pm.test(\"Content-Type is JSON\", function () {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "});",
+                  "pm.environment.set(\"apiKey\", pm.response.json().apiKey);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{name}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/keys",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "keys"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "02 POST Reset my catalogue",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 204 (specification)\", function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});",
+                  "pm.test(\"Body is empty\", function () {",
+                  "    pm.expect(pm.response.text()).to.eql(\"\");",
+                  "});",
+                  "pm.test(\"Answers quickly\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reset",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reset"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "03 GET All books",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200 (specification)\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Body is an array of 129 books (the catalogue as at the start)\", function () {",
+                  "    const a = pm.response.json();",
+                  "    pm.expect(Array.isArray(a)).to.eql(true);",
+                  "    pm.expect(a.length).to.eql(129);",
+                  "});",
+                  "pm.test(\"Every book has the specified field types\", function () {",
+                  "    pm.response.json().forEach(function (b) {",
+                  "        pm.expect(b.id).to.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);",
+                  "        pm.expect(b.title).to.be.a(\"string\");",
+                  "        pm.expect(b.author).to.be.a(\"string\");",
+                  "        pm.expect(b.yearPublished).to.be.a(\"number\");",
+                  "        pm.expect(b.checkedOut).to.be.a(\"boolean\");",
+                  "        pm.expect(b.isPermanentCollection).to.be.a(\"boolean\");",
+                  "    });",
+                  "});",
+                  "pm.test(\"Newest first (createdAt never increases)\", function () {",
+                  "    const d = pm.response.json().map(function (b) { return Date.parse(b.createdAt); });",
+                  "    for (let i = 1; i < d.length; i++) { pm.expect(d[i]).to.be.at.most(d[i - 1]); }",
+                  "});",
+                  "pm.test(\"Answers within 500 ms (specification, every GET)\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(500);",
+                  "});",
+                  "const books = pm.response.json();",
+                  "const perm = books.find(function (b) { return b.isPermanentCollection; });",
+                  "pm.collectionVariables.set(\"permId\", perm.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/books",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "books"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "04 GET A book of the permanent collection",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200 (specification)\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"It is really in the permanent collection\", function () {",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b.isPermanentCollection).to.eql(true);",
+                  "    pm.expect(b.id).to.eql(pm.collectionVariables.get(\"permId\"));",
+                  "});",
+                  "pm.test(\"Field types follow the specification\", function () {",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b.id).to.be.a(\"string\");",
+                  "    pm.expect(b.id).to.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);",
+                  "    pm.expect(b.title).to.be.a(\"string\");",
+                  "    pm.expect(b.author).to.be.a(\"string\");",
+                  "    pm.expect(b.genre).to.be.a(\"string\");",
+                  "    pm.expect(b.yearPublished).to.be.a(\"number\");",
+                  "    pm.expect(Number.isInteger(b.yearPublished)).to.eql(true);",
+                  "    pm.expect(b.checkedOut).to.be.a(\"boolean\");",
+                  "    pm.expect(b.isPermanentCollection).to.be.a(\"boolean\");",
+                  "    pm.expect(b.createdAt).to.match(/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$/);",
+                  "});",
+                  "pm.test(\"Answers within 500 ms (specification, every GET)\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/books/{{permId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "books",
+                "{{permId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "05 POST Add a book",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 201 (specification)\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test(\"What I sent has come back\", function () {",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b.title).to.eql(\"The Four Agreements\");",
+                  "    pm.expect(b.author).to.eql(\"don Miguel Ruiz\");",
+                  "    pm.expect(b.genre).to.eql(\"self-help\");",
+                  "    pm.expect(b.yearPublished).to.eql(1997);",
+                  "});",
+                  "pm.test(\"A new book is in, not out and not permanent\", function () {",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b.checkedOut).to.eql(false);",
+                  "    pm.expect(b.isPermanentCollection).to.eql(false);",
+                  "});",
+                  "pm.test(\"Field types follow the specification\", function () {",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b.id).to.be.a(\"string\");",
+                  "    pm.expect(b.id).to.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);",
+                  "    pm.expect(b.title).to.be.a(\"string\");",
+                  "    pm.expect(b.author).to.be.a(\"string\");",
+                  "    pm.expect(b.genre).to.be.a(\"string\");",
+                  "    pm.expect(b.yearPublished).to.be.a(\"number\");",
+                  "    pm.expect(Number.isInteger(b.yearPublished)).to.eql(true);",
+                  "    pm.expect(b.checkedOut).to.be.a(\"boolean\");",
+                  "    pm.expect(b.isPermanentCollection).to.be.a(\"boolean\");",
+                  "    pm.expect(b.createdAt).to.match(/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$/);",
+                  "});",
+                  "pm.environment.set(\"bookId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"The Four Agreements\",\n  \"author\": \"don Miguel Ruiz\",\n  \"genre\": \"self-help\",\n  \"yearPublished\": 1997\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/books",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "books"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "06 GET The new book",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200 (specification)\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"It is the book I added\", function () {",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b.id).to.eql(pm.environment.get(\"bookId\"));",
+                  "    pm.expect(b.title).to.eql(\"The Four Agreements\");",
+                  "    pm.expect(b.yearPublished).to.eql(1997);",
+                  "});",
+                  "pm.test(\"Field types follow the specification\", function () {",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b.id).to.be.a(\"string\");",
+                  "    pm.expect(b.id).to.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);",
+                  "    pm.expect(b.title).to.be.a(\"string\");",
+                  "    pm.expect(b.author).to.be.a(\"string\");",
+                  "    pm.expect(b.genre).to.be.a(\"string\");",
+                  "    pm.expect(b.yearPublished).to.be.a(\"number\");",
+                  "    pm.expect(Number.isInteger(b.yearPublished)).to.eql(true);",
+                  "    pm.expect(b.checkedOut).to.be.a(\"boolean\");",
+                  "    pm.expect(b.isPermanentCollection).to.be.a(\"boolean\");",
+                  "    pm.expect(b.createdAt).to.match(/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$/);",
+                  "});",
+                  "pm.test(\"Answers within 500 ms (specification, every GET)\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/books/{{bookId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "books",
+                "{{bookId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "07 PATCH Check it out",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200 (specification)\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"State changed: checkedOut is true\", function () {",
+                  "    pm.expect(pm.response.json().checkedOut).to.eql(true);",
+                  "});",
+                  "pm.test(\"The rest of the book is unchanged\", function () {",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b.id).to.eql(pm.environment.get(\"bookId\"));",
+                  "    pm.expect(b.title).to.eql(\"The Four Agreements\");",
+                  "    pm.expect(b.yearPublished).to.eql(1997);",
+                  "});",
+                  "pm.test(\"Field types follow the specification\", function () {",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b.id).to.be.a(\"string\");",
+                  "    pm.expect(b.id).to.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);",
+                  "    pm.expect(b.title).to.be.a(\"string\");",
+                  "    pm.expect(b.author).to.be.a(\"string\");",
+                  "    pm.expect(b.genre).to.be.a(\"string\");",
+                  "    pm.expect(b.yearPublished).to.be.a(\"number\");",
+                  "    pm.expect(Number.isInteger(b.yearPublished)).to.eql(true);",
+                  "    pm.expect(b.checkedOut).to.be.a(\"boolean\");",
+                  "    pm.expect(b.isPermanentCollection).to.be.a(\"boolean\");",
+                  "    pm.expect(b.createdAt).to.match(/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$/);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"checkedOut\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/books/{{bookId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "books",
+                "{{bookId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "08 PATCH Check it out again",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 409 (specification)\", function () {",
+                  "    pm.response.to.have.status(409);",
+                  "});",
+                  "pm.test(\"The error is JSON with a text message\", function () {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j.message).to.be.a(\"string\");",
+                  "});",
+                  "pm.test(\"Not a server error (a client's mistake never gets 500)\", function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"checkedOut\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/books/{{bookId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "books",
+                "{{bookId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "09 PATCH Return it",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200 (specification)\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"State changed back: checkedOut is false\", function () {",
+                  "    pm.expect(pm.response.json().checkedOut).to.eql(false);",
+                  "});",
+                  "pm.test(\"Same book\", function () {",
+                  "    pm.expect(pm.response.json().id).to.eql(pm.environment.get(\"bookId\"));",
+                  "});",
+                  "pm.test(\"Field types follow the specification\", function () {",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b.id).to.be.a(\"string\");",
+                  "    pm.expect(b.id).to.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);",
+                  "    pm.expect(b.title).to.be.a(\"string\");",
+                  "    pm.expect(b.author).to.be.a(\"string\");",
+                  "    pm.expect(b.genre).to.be.a(\"string\");",
+                  "    pm.expect(b.yearPublished).to.be.a(\"number\");",
+                  "    pm.expect(Number.isInteger(b.yearPublished)).to.eql(true);",
+                  "    pm.expect(b.checkedOut).to.be.a(\"boolean\");",
+                  "    pm.expect(b.isPermanentCollection).to.be.a(\"boolean\");",
+                  "    pm.expect(b.createdAt).to.match(/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$/);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"checkedOut\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/books/{{bookId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "books",
+                "{{bookId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "10 DELETE The book",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 204 (specification)\", function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});",
+                  "pm.test(\"Body is empty\", function () {",
+                  "    pm.expect(pm.response.text()).to.eql(\"\");",
+                  "});",
+                  "pm.test(\"Not a server error (a client's mistake never gets 500)\", function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/books/{{bookId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "books",
+                "{{bookId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "11 GET The deleted book",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 404 (specification)\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "pm.test(\"The error is JSON with a text message\", function () {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j.message).to.be.a(\"string\");",
+                  "});",
+                  "pm.test(\"Answers within 500 ms (specification, every GET)\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/books/{{bookId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "books",
+                "{{bookId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "12 DELETE The same book again",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 404 (specification)\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "pm.test(\"The error is JSON with a text message\", function () {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j.message).to.be.a(\"string\");",
+                  "});",
+                  "pm.test(\"Not a server error (a client's mistake never gets 500)\", function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/books/{{bookId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "books",
+                "{{bookId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "13 GET All books after the delete",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200 (specification)\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Back to 129 books\", function () {",
+                  "    pm.expect(pm.response.json().length).to.eql(129);",
+                  "});",
+                  "pm.test(\"The deleted book is not in the list\", function () {",
+                  "    const id = pm.environment.get(\"bookId\");",
+                  "    pm.expect(pm.response.json().some(function (b) { return b.id === id; })).to.eql(false);",
+                  "});",
+                  "pm.test(\"Answers within 500 ms (specification, every GET)\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/books",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "books"
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "description": "The whole life of one book. Starts with the key and a reset."
+    },
+    {
+      "name": "Negative",
+      "item": [
+        {
+          "name": "00 Setup POST Reset my catalogue",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 204 (specification)\", function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});",
+                  "pm.test(\"Body is empty\", function () {",
+                  "    pm.expect(pm.response.text()).to.eql(\"\");",
+                  "});",
+                  "pm.collectionVariables.unset(\"count_latin\"); pm.collectionVariables.unset(\"count_cyr\");"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reset",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reset"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "00 Setup GET All books (ids for the cases)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200 (specification)\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"There are books to work with\", function () {",
+                  "    pm.expect(pm.response.json().length).to.eql(129);",
+                  "});",
+                  "pm.test(\"Answers within 500 ms (specification, every GET)\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(500);",
+                  "});",
+                  "const books = pm.response.json();",
+                  "const plain = books.find(function (b) { return !b.isPermanentCollection; });",
+                  "const perm = books.find(function (b) { return b.isPermanentCollection; });",
+                  "pm.collectionVariables.set(\"plainId\", plain.id);",
+                  "pm.collectionVariables.set(\"plainTitle\", plain.title);",
+                  "pm.collectionVariables.set(\"permId\", perm.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/books",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "books"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "N01 POST without a key",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 401 (specification)\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "pm.test(\"The error is JSON with a text message\", function () {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j.message).to.be.a(\"string\");",
+                  "});",
+                  "pm.test(\"Not a server error (a client's mistake never gets 500)\", function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Negative case\",\n  \"author\": \"QA\",\n  \"genre\": \"fiction\",\n  \"yearPublished\": 2000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/books",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "books"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "N02 PATCH without a key",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 401 (specification)\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "pm.test(\"The error is JSON with a text message\", function () {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j.message).to.be.a(\"string\");",
+                  "});",
+                  "pm.test(\"Not a server error (a client's mistake never gets 500)\", function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"{{plainTitle}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/books/{{plainId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "books",
+                "{{plainId}}"
+              ]
+            },
+            "description": "The body re-sends the book's own title, so if the server wrongly accepts the request nothing is changed."
+          },
+          "response": []
+        },
+        {
+          "name": "N03 DELETE without a key",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 401 (specification)\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "pm.test(\"The error is JSON with a text message\", function () {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j.message).to.be.a(\"string\");",
+                  "});",
+                  "pm.test(\"Not a server error (a client's mistake never gets 500)\", function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/books/{{plainId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "books",
+                "{{plainId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "N04 POST with a wrong key",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 401 (specification)\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "pm.test(\"The error is JSON with a text message\", function () {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j.message).to.be.a(\"string\");",
+                  "});",
+                  "pm.test(\"Not a server error (a client's mistake never gets 500)\", function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "api-key",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "wrong-key-0000",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Negative case\",\n  \"author\": \"QA\",\n  \"genre\": \"fiction\",\n  \"yearPublished\": 2000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/books",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "books"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "N05 POST title missing",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400 (specification)\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"The error is JSON with a text message\", function () {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j.message).to.be.a(\"string\");",
+                  "});",
+                  "pm.test(\"Not a server error (a client's mistake never gets 500)\", function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"author\": \"QA\",\n  \"genre\": \"fiction\",\n  \"yearPublished\": 2000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/books",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "books"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "N06 POST extra field",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400 (specification)\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"The error is JSON with a text message\", function () {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j.message).to.be.a(\"string\");",
+                  "});",
+                  "pm.test(\"Not a server error (a client's mistake never gets 500)\", function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Negative case\",\n  \"author\": \"QA\",\n  \"genre\": \"fiction\",\n  \"yearPublished\": 2000,\n  \"color\": \"red\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/books",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "books"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "N07 POST yearPublished as a string",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400 (specification)\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"The error is JSON with a text message\", function () {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j.message).to.be.a(\"string\");",
+                  "});",
+                  "pm.test(\"Not a server error (a client's mistake never gets 500)\", function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Negative case\",\n  \"author\": \"QA\",\n  \"genre\": \"fiction\",\n  \"yearPublished\": \"1999\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/books",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "books"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "N08 POST yearPublished = last year (below the boundary)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 201 (specification)\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test(\"Field types follow the specification\", function () {",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b.id).to.be.a(\"string\");",
+                  "    pm.expect(b.id).to.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);",
+                  "    pm.expect(b.title).to.be.a(\"string\");",
+                  "    pm.expect(b.author).to.be.a(\"string\");",
+                  "    pm.expect(b.genre).to.be.a(\"string\");",
+                  "    pm.expect(b.yearPublished).to.be.a(\"number\");",
+                  "    pm.expect(Number.isInteger(b.yearPublished)).to.eql(true);",
+                  "    pm.expect(b.checkedOut).to.be.a(\"boolean\");",
+                  "    pm.expect(b.isPermanentCollection).to.be.a(\"boolean\");",
+                  "    pm.expect(b.createdAt).to.match(/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$/);",
+                  "});",
+                  "pm.test(\"yearPublished comes back as the number sent\", function () {",
+                  "    pm.expect(pm.response.json().yearPublished).to.eql(Number(pm.collectionVariables.get(\"prevYear\")));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Negative case\",\n  \"author\": \"QA\",\n  \"genre\": \"fiction\",\n  \"yearPublished\": {{prevYear}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/books",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "books"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "N09 POST yearPublished = this year (on the boundary)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 201 (specification)\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test(\"Field types follow the specification\", function () {",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b.id).to.be.a(\"string\");",
+                  "    pm.expect(b.id).to.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);",
+                  "    pm.expect(b.title).to.be.a(\"string\");",
+                  "    pm.expect(b.author).to.be.a(\"string\");",
+                  "    pm.expect(b.genre).to.be.a(\"string\");",
+                  "    pm.expect(b.yearPublished).to.be.a(\"number\");",
+                  "    pm.expect(Number.isInteger(b.yearPublished)).to.eql(true);",
+                  "    pm.expect(b.checkedOut).to.be.a(\"boolean\");",
+                  "    pm.expect(b.isPermanentCollection).to.be.a(\"boolean\");",
+                  "    pm.expect(b.createdAt).to.match(/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$/);",
+                  "});",
+                  "pm.test(\"yearPublished comes back as the number sent\", function () {",
+                  "    pm.expect(pm.response.json().yearPublished).to.eql(Number(pm.collectionVariables.get(\"currentYear\")));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Negative case\",\n  \"author\": \"QA\",\n  \"genre\": \"fiction\",\n  \"yearPublished\": {{currentYear}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/books",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "books"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "N10 POST yearPublished = next year (above the boundary)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400 (specification)\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"The error is JSON with a text message\", function () {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j.message).to.be.a(\"string\");",
+                  "});",
+                  "pm.test(\"Not a server error (a client's mistake never gets 500)\", function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Negative case\",\n  \"author\": \"QA\",\n  \"genre\": \"fiction\",\n  \"yearPublished\": {{nextYear}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/books",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "books"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "N11 POST title of 199 characters",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 201 (specification)\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test(\"Field types follow the specification\", function () {",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b.id).to.be.a(\"string\");",
+                  "    pm.expect(b.id).to.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);",
+                  "    pm.expect(b.title).to.be.a(\"string\");",
+                  "    pm.expect(b.author).to.be.a(\"string\");",
+                  "    pm.expect(b.genre).to.be.a(\"string\");",
+                  "    pm.expect(b.yearPublished).to.be.a(\"number\");",
+                  "    pm.expect(Number.isInteger(b.yearPublished)).to.eql(true);",
+                  "    pm.expect(b.checkedOut).to.be.a(\"boolean\");",
+                  "    pm.expect(b.isPermanentCollection).to.be.a(\"boolean\");",
+                  "    pm.expect(b.createdAt).to.match(/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$/);",
+                  "});",
+                  "pm.test(\"title comes back whole\", function () {",
+                  "    pm.expect(pm.response.json().title.length).to.eql(199);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"{{title199}}\",\n  \"author\": \"QA\",\n  \"genre\": \"fiction\",\n  \"yearPublished\": 2000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/books",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "books"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "N12 POST title of 200 characters",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 201 (specification)\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test(\"Field types follow the specification\", function () {",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b.id).to.be.a(\"string\");",
+                  "    pm.expect(b.id).to.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);",
+                  "    pm.expect(b.title).to.be.a(\"string\");",
+                  "    pm.expect(b.author).to.be.a(\"string\");",
+                  "    pm.expect(b.genre).to.be.a(\"string\");",
+                  "    pm.expect(b.yearPublished).to.be.a(\"number\");",
+                  "    pm.expect(Number.isInteger(b.yearPublished)).to.eql(true);",
+                  "    pm.expect(b.checkedOut).to.be.a(\"boolean\");",
+                  "    pm.expect(b.isPermanentCollection).to.be.a(\"boolean\");",
+                  "    pm.expect(b.createdAt).to.match(/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$/);",
+                  "});",
+                  "pm.test(\"title comes back whole\", function () {",
+                  "    pm.expect(pm.response.json().title.length).to.eql(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"{{title200}}\",\n  \"author\": \"QA\",\n  \"genre\": \"fiction\",\n  \"yearPublished\": 2000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/books",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "books"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "N13 POST title of 201 characters",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400 (specification)\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"The error is JSON with a text message\", function () {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j.message).to.be.a(\"string\");",
+                  "});",
+                  "pm.test(\"Not a server error (a client's mistake never gets 500)\", function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"{{title201}}\",\n  \"author\": \"QA\",\n  \"genre\": \"fiction\",\n  \"yearPublished\": 2000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/books",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "books"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "N14 POST genre in another case (Fiction)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400 (specification)\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"The error is JSON with a text message\", function () {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j.message).to.be.a(\"string\");",
+                  "});",
+                  "pm.test(\"Not a server error (a client's mistake never gets 500)\", function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Negative case\",\n  \"author\": \"QA\",\n  \"genre\": \"Fiction\",\n  \"yearPublished\": 2000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/books",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "books"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "N15 GET checkedOut=maybe",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400 (specification)\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"The error is JSON with a text message\", function () {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j.message).to.be.a(\"string\");",
+                  "});",
+                  "pm.test(\"Not a server error (a client's mistake never gets 500)\", function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/books?checkedOut=maybe",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "books"
+              ],
+              "query": [
+                {
+                  "key": "checkedOut",
+                  "value": "maybe"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "N16 GET search Latin, lower case",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200 (specification)\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"At least one book is found\", function () {",
+                  "    pm.expect(pm.response.json().length).to.be.above(0);",
+                  "});",
+                  "pm.test(\"Every book found contains the word (any case)\", function () {",
+                  "    const w = \"borges\".toLowerCase();",
+                  "    pm.response.json().forEach(function (b) {",
+                  "        pm.expect((b.title + \" \" + b.author).toLowerCase()).to.include(w);",
+                  "    });",
+                  "});",
+                  "pm.test(\"Upper and lower case give the same number of books\", function () {",
+                  "    const key = \"count_latin\";",
+                  "    const n = pm.response.json().length;",
+                  "    const first = pm.collectionVariables.get(key);",
+                  "    if (first === undefined || first === null || first === \"\") { pm.collectionVariables.set(key, n); }",
+                  "    else { pm.expect(n).to.eql(Number(first)); }",
+                  "});",
+                  "pm.test(\"Answers within 500 ms (specification, every GET)\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/books?search=borges",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "books"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "borges"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "N17 GET search Latin, upper case",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200 (specification)\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"At least one book is found\", function () {",
+                  "    pm.expect(pm.response.json().length).to.be.above(0);",
+                  "});",
+                  "pm.test(\"Every book found contains the word (any case)\", function () {",
+                  "    const w = \"BORGES\".toLowerCase();",
+                  "    pm.response.json().forEach(function (b) {",
+                  "        pm.expect((b.title + \" \" + b.author).toLowerCase()).to.include(w);",
+                  "    });",
+                  "});",
+                  "pm.test(\"Upper and lower case give the same number of books\", function () {",
+                  "    const key = \"count_latin\";",
+                  "    const n = pm.response.json().length;",
+                  "    const first = pm.collectionVariables.get(key);",
+                  "    if (first === undefined || first === null || first === \"\") { pm.collectionVariables.set(key, n); }",
+                  "    else { pm.expect(n).to.eql(Number(first)); }",
+                  "});",
+                  "pm.test(\"Answers within 500 ms (specification, every GET)\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/books?search=BORGES",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "books"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "BORGES"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "N18 GET search Cyrillic, lower case",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200 (specification)\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"At least one book is found\", function () {",
+                  "    pm.expect(pm.response.json().length).to.be.above(0);",
+                  "});",
+                  "pm.test(\"Every book found contains the word (any case)\", function () {",
+                  "    const w = \"толстой\".toLowerCase();",
+                  "    pm.response.json().forEach(function (b) {",
+                  "        pm.expect((b.title + \" \" + b.author).toLowerCase()).to.include(w);",
+                  "    });",
+                  "});",
+                  "pm.test(\"Upper and lower case give the same number of books\", function () {",
+                  "    const key = \"count_cyr\";",
+                  "    const n = pm.response.json().length;",
+                  "    const first = pm.collectionVariables.get(key);",
+                  "    if (first === undefined || first === null || first === \"\") { pm.collectionVariables.set(key, n); }",
+                  "    else { pm.expect(n).to.eql(Number(first)); }",
+                  "});",
+                  "pm.test(\"Answers within 500 ms (specification, every GET)\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/books?search=толстой",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "books"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "толстой"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "N19 GET search Cyrillic, upper case",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200 (specification)\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"At least one book is found\", function () {",
+                  "    pm.expect(pm.response.json().length).to.be.above(0);",
+                  "});",
+                  "pm.test(\"Every book found contains the word (any case)\", function () {",
+                  "    const w = \"ТОЛСТОЙ\".toLowerCase();",
+                  "    pm.response.json().forEach(function (b) {",
+                  "        pm.expect((b.title + \" \" + b.author).toLowerCase()).to.include(w);",
+                  "    });",
+                  "});",
+                  "pm.test(\"Upper and lower case give the same number of books\", function () {",
+                  "    const key = \"count_cyr\";",
+                  "    const n = pm.response.json().length;",
+                  "    const first = pm.collectionVariables.get(key);",
+                  "    if (first === undefined || first === null || first === \"\") { pm.collectionVariables.set(key, n); }",
+                  "    else { pm.expect(n).to.eql(Number(first)); }",
+                  "});",
+                  "pm.test(\"Answers within 500 ms (specification, every GET)\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/books?search=ТОЛСТОЙ",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "books"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "ТОЛСТОЙ"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "N20 PATCH a book of the permanent collection",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 403 (specification)\", function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});",
+                  "pm.test(\"The error is JSON with a text message\", function () {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j.message).to.be.a(\"string\");",
+                  "});",
+                  "pm.test(\"Not a server error (a client's mistake never gets 500)\", function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"checkedOut\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/books/{{permId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "books",
+                "{{permId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "N21 DELETE a book of the permanent collection",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 403 (specification)\", function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});",
+                  "pm.test(\"The error is JSON with a text message\", function () {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j.message).to.be.a(\"string\");",
+                  "});",
+                  "pm.test(\"Not a server error (a client's mistake never gets 500)\", function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/books/{{permId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "books",
+                "{{permId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "N22 GET the permanent book is still there",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200 (specification)\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Answers within 500 ms (specification, every GET)\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/books/{{permId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "books",
+                "{{permId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "N23 PATCH with an empty body",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400 (specification)\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"The error is JSON with a text message\", function () {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j.message).to.be.a(\"string\");",
+                  "});",
+                  "pm.test(\"Not a server error (a client's mistake never gets 500)\", function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/books/{{plainId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "books",
+                "{{plainId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "N24 PATCH title of 201 characters",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400 (specification)\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"The error is JSON with a text message\", function () {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j.message).to.be.a(\"string\");",
+                  "});",
+                  "pm.test(\"Not a server error (a client's mistake never gets 500)\", function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"{{title201}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/books/{{plainId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "books",
+                "{{plainId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "N25 PATCH yearPublished as a string",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400 (specification)\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"The error is JSON with a text message\", function () {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j.message).to.be.a(\"string\");",
+                  "});",
+                  "pm.test(\"Not a server error (a client's mistake never gets 500)\", function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"yearPublished\": \"1999\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/books/{{plainId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "books",
+                "{{plainId}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "description": "One request per case; every request tests the code the specification expects."
+    }
+  ],
+  "auth": {
+    "type": "apikey",
+    "apikey": [
+      {
+        "key": "key",
+        "value": "api-key",
+        "type": "string"
+      },
+      {
+        "key": "value",
+        "value": "{{apiKey}}",
+        "type": "string"
+      }
+    ]
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Values that must not be written by hand (Task 4: current year as a variable)",
+          "const y = new Date().getFullYear();",
+          "pm.collectionVariables.set(\"currentYear\", y);",
+          "pm.collectionVariables.set(\"prevYear\", y - 1);",
+          "pm.collectionVariables.set(\"nextYear\", y + 1);",
+          "pm.collectionVariables.set(\"title199\", \"a\".repeat(199));",
+          "pm.collectionVariables.set(\"title200\", \"a\".repeat(200));",
+          "pm.collectionVariables.set(\"title201\", \"a\".repeat(201));"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "currentYear",
+      "value": ""
+    },
+    {
+      "key": "prevYear",
+      "value": ""
+    },
+    {
+      "key": "nextYear",
+      "value": ""
+    },
+    {
+      "key": "title199",
+      "value": ""
+    },
+    {
+      "key": "title200",
+      "value": ""
+    },
+    {
+      "key": "title201",
+      "value": ""
+    },
+    {
+      "key": "permId",
+      "value": ""
+    },
+    {
+      "key": "plainId",
+      "value": ""
+    },
+    {
+      "key": "plainTitle",
+      "value": ""
+    },
+    {
+      "key": "count_latin",
+      "value": ""
+    },
+    {
+      "key": "count_cyr",
+      "value": ""
+    }
+  ]
+}
